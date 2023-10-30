@@ -10,6 +10,10 @@ CaaS.name("caas").description("Container-as-a-Service");
 const Container = require("./commands/container");
 CaaS.addCommand(Container);
 
+// sub-command: auth
+const {Signup,Login} = require("./commands/authenticate")
+CaaS.addCommand(Login)
+CaaS.addCommand(Signup)
 // Sub-command: App
 const appCommand = new Command("app")
   .description("Manage applications")
