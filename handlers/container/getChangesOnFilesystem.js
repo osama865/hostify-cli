@@ -1,9 +1,9 @@
 const axios = require("axios");
-const changes = async () => {
+const changes = async (container) => {
   let config = {
     method: "get",
     maxBodyLength: Infinity,
-    url: "http://localhost:3000/containers/cowsay/changes",
+    url: `http://localhost:3000/containers/${container}/changes`,
     headers: {},
   };
   try {

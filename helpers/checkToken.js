@@ -20,14 +20,14 @@ async function checkTokenValidity() {
     if (response.status === 200) {
       console.log("Token is valid and not expired.");
       // Continue with any additional logic
-      return true;
+      return false;
     } else {
       console.log("Token is not valid or expired.");
       // Handle the case where the token is not valid or expired
       return false;
     }
   } catch (error) {
-    console.error("Error:", error);
+    // console.error("Error:", error.message);
     // Handle the error case
     return false;
   }

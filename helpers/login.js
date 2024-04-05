@@ -1,35 +1,57 @@
 const axios = require("axios");
+const fs = require("fs");
 
 async function loginUser(username, password) {
-  let data = JSON.stringify({
-    username:username,
-    password:password,
+  const data = JSON.stringify({
+    username,
+    password,
   });
 
-  let config = {
+  const config = {
     method: "post",
-    maxBodyLength: Infinity,
     url: "http://localhost:3000/auth/login",
     headers: {
       "Content-Type": "application/json",
     },
-    data: data,
+    data,
   };
+
   try {
-    console.log("Logging in...");
     // Make API request to log in
     const response = await axios.request(config);
-    console.log(JSON.stringify(response.data));
-    // Assuming the server responds with a success status
+
     if (response.status === 200) {
-      return true; // Login successful
-    } else {
-      return false; // Login failed
+      const newJwtToken = response.data.token;
+      process.env.JWT = newJwtToken;
+      updateJwtTokenInEnvFile(newJwtToken);
+      console.log("Logged in");
+      return true;
     }
   } catch (error) {
-    console.log(error);
-    return false; // Login failed
+    if (
+      error.response?.data?.message.includes("Invalid credentials") ||
+      error.response?.status === 401
+    ) {
+      return false; // Login failed
+    }
   }
 }
 
-module.exports = { loginUser };
+function updateJwtTokenInEnvFile(newJwtToken) {
+  const envFilePath = ".env";
+  const envFileContents = fs.readFileSync(envFilePath, "utf8");
+
+  const updatedEnvFileContents = envFileContents.replace(
+    /^JWT=.*$/m,
+    `JWT=${newJwtToken}`
+  );
+
+  fs.writeFileSync(envFilePath, updatedEnvFileContents, "utf8");
+}
+
+const ping = async()=>{
+  // Ping the server to see if it's operating or not
+  return false
+}
+
+module.exports = { loginUser, ping };

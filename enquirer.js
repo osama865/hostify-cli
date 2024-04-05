@@ -1,31 +1,41 @@
 const { prompt } = require("enquirer");
 const { checkTokenValidity } = require("./helpers/checkToken");
-const { loginUser } = require("./helpers/login");
+const { loginUser, ping } = require("./helpers/login");
 
 async function login() {
-  if (await checkTokenValidity()) {
+  const pingServer = await ping();
+  const valid = await checkTokenValidity();
+  if (valid) {
     return 0;
   }
+  let previousAnswers = {};
   try {
-    const questions = [
-      {
-        type: "input",
-        name: "username",
-        message: "Enter your username:",
-      },
-      {
-        type: "password",
-        name: "password",
-        message: "Enter your password:",
-      },
-    ];
+    let answers = {};
+    var isLoggedIn = false;
+    while (isLoggedIn == false) {
+      const questions = [
+        {
+          type: "input",
+          name: "username",
+          message: "Enter your username:",
+        },
+        {
+          type: "password",
+          name: "password",
+          message: "Enter your password:",
+        },
+      ];
 
-    const answers = await prompt(questions);
+      answers = await prompt(questions);
 
-    // Perform login logic using the provided username and password
-    const { username, password } = answers;
-    // Your login logic here
-    await loginUser(username, password);
+      // Perform login logic using the provided username and password
+      const { username, password } = answers;
+      // Your login logic here
+      isLoggedIn = await loginUser(username, password);
+      if (isLoggedIn === true) {
+        isLoggedIn = true;
+      }
+    }
   } catch (error) {
     console.error("Error:", error);
     previousAnswers = { username: previousAnswers.username }; // Retain the username for pre-filling
@@ -118,5 +128,5 @@ async function signup() {
 }
 
 // Example usage:
-login();
+// login();
 module.exports = { login, signup };
